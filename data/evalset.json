@@ -1,0 +1,464 @@
+{
+ "version": 1,
+ "ground_truth_source": "Python recomputation over record-level data (notebook section 7)",
+ "cases": [
+  {
+   "id": "E1",
+   "category": "clarification + retrieval + accuracy + limitations",
+   "description": "Morning-peak ranking: asks for dates, uses the selected week 07-09, explains limits on causes, then briefs",
+   "context": {
+    "selection": {
+     "from": "2017-10-02",
+     "to": "2017-10-06"
+    }
+   },
+   "turns": [
+    {
+     "message": "Which routes had the largest expected delays during the morning peak?",
+     "expect": {
+      "kind": "clarify",
+      "intent": "rank"
+     }
+    },
+    {
+     "message": "Use the selected week, between 7 and 9 a.m.",
+     "expect": {
+      "kind": "answer",
+      "intent": "rank",
+      "filter": {
+       "ranges": [
+        {
+         "from": "2017-10-02",
+         "to": "2017-10-06"
+        }
+       ],
+       "hours": {
+        "start": 7,
+        "end": 9
+       }
+      },
+      "top": [
+       {
+        "route": "Bx33",
+        "direction": 0,
+        "mean_dev_min": 16.57,
+        "late5_share": 0.8092,
+        "n_valid": 131
+       },
+       {
+        "route": "M60-SBS",
+        "direction": 1,
+        "mean_dev_min": 12.21,
+        "late5_share": 0.696,
+        "n_valid": 250
+       },
+       {
+        "route": "X2",
+        "direction": 0,
+        "mean_dev_min": 9.94,
+        "late5_share": 0.5244,
+        "n_valid": 328
+       },
+       {
+        "route": "Q56",
+        "direction": 1,
+        "mean_dev_min": 9.94,
+        "late5_share": 0.6707,
+        "n_valid": 164
+       },
+       {
+        "route": "X9",
+        "direction": 0,
+        "mean_dev_min": 9.57,
+        "late5_share": 0.5559,
+        "n_valid": 286
+       }
+      ],
+      "text_matches": [
+       "Bx33",
+       "expected"
+      ],
+      "traceable_numbers": true,
+      "records_min": 3
+     }
+    },
+    {
+     "message": "Why were these buses delayed?",
+     "expect": {
+      "kind": "answer",
+      "intent": "cause",
+      "routes_include": [
+       "Bx33"
+      ],
+      "text_matches": [
+       "can.?t establish|cannot establish|does not|no information",
+       "traffic",
+       "need"
+      ]
+     }
+    },
+    {
+     "message": "Prepare a briefing for a transport planner.",
+     "expect": {
+      "kind": "answer",
+      "intent": "briefing",
+      "briefing_top": [
+       {
+        "route": "Bx33",
+        "direction": 0,
+        "mean_dev_min": 16.57,
+        "late5_share": 0.8092,
+        "n_valid": 131
+       },
+       {
+        "route": "M60-SBS",
+        "direction": 1,
+        "mean_dev_min": 12.21,
+        "late5_share": 0.696,
+        "n_valid": 250
+       },
+       {
+        "route": "X2",
+        "direction": 0,
+        "mean_dev_min": 9.94,
+        "late5_share": 0.5244,
+        "n_valid": 328
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "E2",
+   "category": "accuracy",
+   "description": "Compare M15-SBS morning vs evening peak, October 2017",
+   "turns": [
+    {
+     "message": "Compare M15-SBS in the morning and evening peaks in October 2017",
+     "expect": {
+      "kind": "answer",
+      "intent": "compare",
+      "routes_include": [
+       "M15-SBS"
+      ],
+      "compare": [
+       {
+        "n_valid": 16423,
+        "mean_dev_min": 4.91,
+        "late5_share": 0.3928,
+        "n_days": 31
+       },
+       {
+        "n_valid": 14277,
+        "mean_dev_min": 7.51,
+        "late5_share": 0.5187,
+        "n_days": 31
+       }
+      ],
+      "traceable_numbers": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "E3",
+   "category": "retrieval + accuracy",
+   "description": "Evidence for B44-SBS in the selected week: figures and records inside the window",
+   "context": {
+    "selection": {
+     "from": "2017-10-02",
+     "to": "2017-10-06"
+    }
+   },
+   "turns": [
+    {
+     "message": "What evidence supports reviewing B44-SBS during the selected week?",
+     "expect": {
+      "kind": "answer",
+      "intent": "evidence",
+      "filter": {
+       "ranges": [
+        {
+         "from": "2017-10-02",
+         "to": "2017-10-06"
+        }
+       ]
+      },
+      "stats": {
+       "n_valid": 5984,
+       "mean_dev_min": 4.47,
+       "late5_share": 0.3307,
+       "n_days": 5
+      },
+      "records_min": 8,
+      "records_within": {
+       "from": "2017-10-02",
+       "to": "2017-10-06",
+       "route": "B44-SBS"
+      },
+      "traceable_numbers": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "E4",
+   "category": "accuracy",
+   "description": "Q58 weekday 07-09 share late, October 2017",
+   "turns": [
+    {
+     "message": "How often was the Q58 expected to run late between 7 and 9 a.m. on weekdays in October 2017?",
+     "expect": {
+      "kind": "answer",
+      "intent": "route_summary",
+      "filter": {
+       "hours": {
+        "start": 7,
+        "end": 9
+       },
+       "dayType": "weekday"
+      },
+      "stats": {
+       "n_valid": 9213,
+       "mean_dev_min": 7.53,
+       "late5_share": 0.5704,
+       "n_days": 22
+      },
+      "traceable_numbers": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "E5",
+   "category": "retrieval + accuracy",
+   "description": "Bronx, weekday evening peak, June 2017, ranked by share over 5 min late",
+   "turns": [
+    {
+     "message": "Which Bronx routes had the highest share of buses expected more than 5 minutes late in the evening peak on weekdays in June 2017?",
+     "expect": {
+      "kind": "answer",
+      "intent": "rank",
+      "filter": {
+       "borough": "Bronx",
+       "dayType": "weekday",
+       "metric": "late5",
+       "hours": {
+        "start": 16,
+        "end": 20
+       }
+      },
+      "top": [
+       {
+        "route": "Bx12-SBS",
+        "direction": 0,
+        "mean_dev_min": 13.82,
+        "late5_share": 0.7997,
+        "n_valid": 6536
+       },
+       {
+        "route": "Bx18",
+        "direction": 0,
+        "mean_dev_min": 10.11,
+        "late5_share": 0.7399,
+        "n_valid": 469
+       },
+       {
+        "route": "Bx33",
+        "direction": 0,
+        "mean_dev_min": 11.98,
+        "late5_share": 0.7317,
+        "n_valid": 872
+       },
+       {
+        "route": "Bx21",
+        "direction": 1,
+        "mean_dev_min": 13.48,
+        "late5_share": 0.7174,
+        "n_valid": 3744
+       },
+       {
+        "route": "Bx24",
+        "direction": 1,
+        "mean_dev_min": 8.82,
+        "late5_share": 0.692,
+        "n_valid": 487
+       }
+      ],
+      "traceable_numbers": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "E6",
+   "category": "report generation",
+   "description": "Briefing for weekday morning peak, December 2017",
+   "turns": [
+    {
+     "message": "Prepare a briefing for a transport planner on morning peak expected delays on weekdays in December 2017",
+     "expect": {
+      "kind": "answer",
+      "intent": "briefing",
+      "filter": {
+       "dayType": "weekday",
+       "hours": {
+        "start": 6,
+        "end": 10
+       }
+      },
+      "briefing_top": [
+       {
+        "route": "M60-SBS",
+        "direction": 1,
+        "mean_dev_min": 15.79,
+        "late5_share": 0.8047,
+        "n_valid": 1075
+       },
+       {
+        "route": "B57",
+        "direction": 1,
+        "mean_dev_min": 8.18,
+        "late5_share": 0.5455,
+        "n_valid": 2009
+       },
+       {
+        "route": "B12",
+        "direction": 1,
+        "mean_dev_min": 7.97,
+        "late5_share": 0.5606,
+        "n_valid": 2936
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "E7",
+   "category": "missing evidence",
+   "description": "Asks about July 2017, which is not in the dataset",
+   "turns": [
+    {
+     "message": "Rank routes for the morning peak in July 2017",
+     "expect": {
+      "kind": "answer",
+      "intent": "rank",
+      "empty_result": true,
+      "text_matches": [
+       "not in the dataset|none of the requested dates",
+       "October 2017"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "E8",
+   "category": "missing evidence",
+   "description": "Unknown route Z99",
+   "turns": [
+    {
+     "message": "Compare route Z99 in the morning and evening in June 2017",
+     "expect": {
+      "kind": "answer",
+      "text_matches": [
+       "Z99.*not in the dataset"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "E9",
+   "category": "clarification",
+   "description": "Ranking with dates but no hours asks which hours",
+   "turns": [
+    {
+     "message": "Which routes had the largest expected delays in October 2017?",
+     "expect": {
+      "kind": "clarify",
+      "intent": "rank",
+      "text_matches": [
+       "hours"
+      ]
+     }
+    },
+    {
+     "message": "Evening peak (16:00-20:00)",
+     "expect": {
+      "kind": "answer",
+      "intent": "rank",
+      "filter": {
+       "hours": {
+        "start": 16,
+        "end": 20
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "E10",
+   "category": "transparency",
+   "description": "Describes the data and the measure's limitation",
+   "turns": [
+    {
+     "message": "What data does this assistant use?",
+     "expect": {
+      "kind": "answer",
+      "intent": "coverage",
+      "text_matches": [
+       "June 2017",
+       "December 2017",
+       "prediction"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "E11",
+   "category": "conversation state",
+   "description": "Follow-up after a comparison does not inherit the comparison's hours",
+   "context": {
+    "selection": {
+     "from": "2017-10-02",
+     "to": "2017-10-06"
+    }
+   },
+   "turns": [
+    {
+     "message": "Compare M15-SBS in the morning and evening peaks in October 2017",
+     "expect": {
+      "kind": "answer",
+      "intent": "compare"
+     }
+    },
+    {
+     "message": "What evidence supports reviewing B44-SBS during the selected week?",
+     "expect": {
+      "kind": "answer",
+      "intent": "evidence",
+      "filter": {
+       "ranges": [
+        {
+         "from": "2017-10-02",
+         "to": "2017-10-06"
+        }
+       ]
+      },
+      "stats": {
+       "n_valid": 5984,
+       "mean_dev_min": 4.47,
+       "late5_share": 0.3307,
+       "n_days": 5
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

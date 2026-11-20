@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transit Route Evidence Assistant</title>
+  <meta name="description" content="Ask questions about NYC bus schedule deviation, see the evidence behind every figure, and export a planner briefing.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='6' width='28' height='20' rx='5' fill='%230039A6'/%3E%3Ctext x='16' y='21' font-family='Arial' font-weight='700' font-size='12' text-anchor='middle' fill='white'%3EEV%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="sign" aria-hidden="true"><b>EV</b></span>
+      <div>
+        <h1>Route Evidence Assistant</h1>
+        <p class="scope" id="scope">NYC bus schedule deviation, 2017</p>
+      </div>
+    </div>
+    <nav class="actions" aria-label="Tools">
+      <button class="model" id="modelBtn" aria-haspopup="dialog" title="Choose who writes the answers">Approved template answers</button>
+      <button class="btn ghost" id="openMethod">How it works</button>
+      <button class="btn ghost" id="openEval">Evaluation</button>
+      <button class="btn primary" id="openBriefing">Prepare briefing</button>
+    </nav>
+  </header>
+
+  <div class="tabs-mobile" role="tablist">
+    <button role="tab" data-pane="explore">Explore</button>
+    <button role="tab" data-pane="chat" class="on">Ask</button>
+    <button role="tab" data-pane="evidence">Evidence</button>
+  </div>
+
+  <main class="workbench">
+    <!-- Explorer -->
+    <section class="pane explore" id="pane-explore" aria-labelledby="exploreTitle">
+      <h2 id="exploreTitle">Explore the data</h2>
+      <div class="field">
+        <span class="label">Dates</span>
+        <div class="row2">
+          <input type="date" id="dateFrom" aria-label="From date">
+          <input type="date" id="dateTo" aria-label="To date">
+        </div>
+        <div class="chips" id="datePresets"></div>
+      </div>
+      <div class="field">
+        <span class="label">Hours</span>
+        <div class="row2">
+          <select id="hourStart" aria-label="From hour"></select>
+          <select id="hourEnd" aria-label="To hour"></select>
+        </div>
+        <div class="chips" id="hourPresets"></div>
+      </div>
+      <div class="field">
+        <span class="label">Days</span>
+        <div class="seg" id="dayType" role="radiogroup" aria-label="Days">
+          <button data-v="all" class="on" role="radio" aria-checked="true">All</button>
+          <button data-v="weekday" role="radio" aria-checked="false">Weekdays</button>
+          <button data-v="weekend" role="radio" aria-checked="false">Weekends</button>
+        </div>
+      </div>
+      <div class="row2">
+        <label class="field"><span class="label">Borough</span>
+          <select id="borough">
+            <option value="">All boroughs</option><option>Bronx</option><option>Brooklyn</option><option>Manhattan</option><option>Queens</option><option>Staten Island</option><option value="Express">Express routes</option>
+          </select>
+        </label>
+        <label class="field"><span class="label">Direction</span>
+          <select id="direction"><option value="">Both</option><option value="0">0</option><option value="1">1</option></select>
+        </label>
+      </div>
+      <div class="field">
+        <span class="label">Rank by</span>
+        <div class="seg" id="metric" role="radiogroup" aria-label="Rank by">
+          <button data-v="mean" class="on" role="radio" aria-checked="true">Mean deviation</button>
+          <button data-v="late5" role="radio" aria-checked="false">Share over 5 min late</button>
+        </div>
+      </div>
+      <button class="btn primary wide" id="rankBtn">Rank routes</button>
+      <div id="rankOut" class="rank-out" aria-live="polite"></div>
+      <div class="field lookup">
+        <label class="label" for="routeInput">Route profile</label>
+        <div class="row2 tight">
+          <input id="routeInput" list="routeList" placeholder="e.g. M15-SBS" autocomplete="off">
+          <button class="btn" id="routeBtn">Show</button>
+        </div>
+        <datalist id="routeList"></datalist>
+      </div>
+    </section>
+
+    <!-- Conversation -->
+    <section class="pane chat" id="pane-chat" aria-label="Conversation">
+      <div class="messages" id="messages" aria-live="polite"></div>
+      <form class="composer" id="composer">
+        <textarea id="input" rows="2" placeholder="Ask about routes, times or evidence…" aria-label="Your question"></textarea>
+        <button class="btn primary" type="submit" id="sendBtn">Ask</button>
+      </form>
+      <p class="hint" id="selHint"></p>
+    </section>
+
+    <!-- Evidence -->
+    <section class="pane evidence" id="pane-evidence" aria-labelledby="evTitle">
+      <div class="ev-head">
+        <h2 id="evTitle">Evidence</h2>
+        <div class="ev-tabs" role="tablist">
+          <button role="tab" data-tab="calc" class="on">Calculation</button>
+          <button role="tab" data-tab="records">Records</button>
+          <button role="tab" data-tab="quality">Data quality</button>
+          <button role="tab" data-tab="model">Model</button>
+        </div>
+      </div>
+      <div class="ev-body" id="evBody">
+        <p class="empty">Ask a question or rank routes. The filters, calculations and source records behind each answer appear here.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Overlays -->
+  <div class="overlay" id="briefingOverlay" hidden>
+    <div class="sheet briefing" role="dialog" aria-modal="true" aria-labelledby="bTitle">
+      <div class="sheet-bar no-print">
+        <strong>Planner briefing</strong>
+        <div class="sheet-actions">
+          <button class="btn" id="bPrint">Save as PDF</button>
+          <button class="btn" id="bMd">Download Markdown</button>
+          <button class="btn ghost" data-close>Close</button>
+        </div>
+      </div>
+      <article id="briefingBody" class="doc"></article>
+    </div>
+  </div>
+
+  <div class="overlay" id="evalOverlay" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="eTitle">
+      <div class="sheet-bar">
+        <strong id="eTitle">Evaluation set</strong>
+        <div class="sheet-actions">
+          <button class="btn primary" id="runEval">Run evaluation</button>
+          <button class="btn ghost" data-close>Close</button>
+        </div>
+      </div>
+      <div id="evalBody" class="doc"><p>Runs scripted conversations and checks that the assistant picks the right records and filters, reports figures that match an independent Python recomputation, asks for missing details, and acknowledges missing evidence.</p></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="modelOverlay" hidden>
+    <div class="sheet narrow" role="dialog" aria-modal="true" aria-labelledby="modelTitle">
+      <div class="sheet-bar">
+        <strong id="modelTitle">Who writes the answer?</strong>
+        <div class="sheet-actions"><button class="btn ghost" data-close>Close</button></div>
+      </div>
+      <div id="modelBody" class="doc model-panel"></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="methodOverlay" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+      <div class="sheet-bar">
+        <strong id="mTitle">How it works</strong>
+        <div class="sheet-actions"><button class="btn ghost" data-close>Close</button></div>
+      </div>
+      <div id="methodBody" class="doc"></div>
+    </div>
+  </div>
+
+  <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
