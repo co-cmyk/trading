@@ -324,16 +324,10 @@ function calcNotes() {
 const EXAMPLES = [
   'Which routes had the largest expected delays during the morning peak?',
   'Compare M15-SBS in the morning and evening peaks in October 2017',
-  'What evidence supports reviewing B44-SBS during the selected week?',
-  'Why were these buses delayed?',
-  'Prepare a briefing for a transport planner',
 ];
 function renderIntro() {
-  const m = S.meta;
   $('#messages').innerHTML = `<div class="msg bot intro">
     <h2>Which bus routes need a closer look?</h2>
-    <p>Ask in plain language. I work out which records answer your question, calculate the figures from ${num(m.status_total.valid)} MTA Bus Time observations (${m.months.map((x) => x.label.replace(' 2017', '')).join(', ')} 2017), and show the evidence behind every number.</p>
-    <p>The measure is <strong>expected schedule deviation</strong>: MTA's predicted arrival minus the scheduled time. It is a prediction, not a confirmed delay.</p>
     <p>Answers use approved templates. To have Qwen3.5 write them on your own device, <button class="linkish" id="introModel">load the model in this browser</button>.</p>
     <div class="chips">${EXAMPLES.map((q) => `<button class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
   </div>`;
